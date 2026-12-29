@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b50">
+<title>Đời Tôi — Mô phỏng cuộc đời</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:light-dark(#eef3ef,#17221d)}
+body{margin:0;padding:12px 10px 30px}
+#dt6{font:14px system-ui,sans-serif;--p:light-dark(#fff,#26332e);--e:light-dark(#dce4df,#43534a);--g:light-dark(#17664a,#a4e1be);background:light-dark(#eef3ef,#17221d);color:light-dark(#20352b,#e4efe8);border-radius:20px;overflow:hidden;max-width:760px;margin:auto;box-shadow:0 12px 45px #142b2017}
+#dt6 *{box-sizing:border-box}#dt6 button,#dt6 input,#dt6 select,#dt6 textarea{font:inherit;color:inherit;padding:11px;border:1px solid var(--e);border-radius:10px;background:var(--p)}
+#dt6 button{cursor:pointer;font-weight:600;touch-action:manipulation}#dt6 button:disabled{opacity:.4;cursor:default}#dt6 button:focus-visible,#dt6 input:focus-visible,#dt6 select:focus-visible{outline:3px solid #77bda1;outline-offset:2px}
+#dt6 header{background:linear-gradient(120deg,#143b30,#247658);color:white;padding:19px}#dt6 h1{font-size:29px;margin:0;letter-spacing:-1px}#dt6 h3{font-size:16px;margin:0 0 9px}#dt6 h4{font-size:12px;margin:17px 0 8px;opacity:.75}#dt6 p{margin:6px 0;line-height:1.5}
+#dt6 main{padding:11px}#dt6 section{background:var(--p);border:1px solid var(--e);border-radius:14px;padding:13px;margin-bottom:10px}#dt6 small{font-size:11px;opacity:.7}#dt6 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}#dt6 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#dt6 .money{font-size:24px;font-weight:800;color:var(--g);letter-spacing:-.7px;overflow-wrap:anywhere}
+#dt6 .bar{height:5px;margin-top:5px;border-radius:6px;background:light-dark(#e8eee9,#425348);overflow:hidden}#dt6 .act{display:block;text-align:left;width:100%;margin-top:7px;line-height:1.4}#dt6 .primary{width:100%;background:#197553;color:white;border:0;font-size:17px;padding:15px;margin:8px 0}#dt6 nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:8px 0}#dt6 nav button{background:transparent;border:0;padding:9px 0;font-size:10px}#dt6 nav span{display:block;font-size:20px;margin-bottom:3px}#dt6 nav .sel{background:light-dark(#d8e9db,#365443)}
+#dt6 .event{background:light-dark(#fffaf0,#3e3729);border-color:#cbb177}#dt6 .event button{background:light-dark(#fffdf8,#4b4231)}#dt6 .log{max-height:330px;overflow:auto}#dt6 .item{padding:9px 0;border-bottom:1px solid var(--e);overflow-wrap:anywhere}#dt6 .year{color:var(--g);font-weight:800;font-size:11px;margin-top:12px}#dt6 label{font-size:12px;font-weight:700;display:block;margin:12px 0 5px}#dt6 input,#dt6 select,#dt6 textarea{width:100%}
+#dt6 .avatar{display:grid;place-items:center;font-size:34px;background:#ffffff22;width:60px;height:60px;border-radius:17px;flex-shrink:0}#dt6 .pos{color:var(--g)}#dt6 .neg{color:light-dark(#b44a41,#efa29a)}#dt6 .mini{font-size:11px;padding:8px}#dt6 footer{font-size:10px;text-align:center;opacity:.6;padding:12px}#dt6 .month{font-size:12px;padding:8px 0;border-bottom:1px solid var(--e)}#dt6 .tag{display:inline-block;border:1px solid var(--e);padding:4px 7px;font-size:11px;border-radius:20px;margin:3px}
+@media(max-width:400px){body{padding:0}#dt6{border-radius:0}#dt6 header{padding:16px}#dt6 main{padding:9px}#dt6 .money{font-size:22px}}
+</style>
+</head>
+<body>
+<div id="dt6"></div>
+<noscript>Hãy bật JavaScript trong trình duyệt để chơi Đời Tôi.</noscript>
+<script>
+(()=>{
+'use strict';
+const el=document.getElementById('dt6'),KEY='doitoi_real6',R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,P=a=>a[R(0,a.length-1)],cl=x=>Math.max(0,Math.min(100,Math.round(x))),M=x=>Math.round(x*1e6).toLocaleString('vi-VN')+' ₫',esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cities='An Giang|Bắc Ninh|Cà Mau|Cao Bằng|Cần Thơ|Đà Nẵng|Đắk Lắk|Điện Biên|Đồng Nai|Đồng Tháp|Gia Lai|Hà Nội|Hà Tĩnh|Hải Phòng|Huế|Hưng Yên|Khánh Hòa|Lai Châu|Lâm Đồng|Lạng Sơn|Lào Cai|Nghệ An|Ninh Bình|Phú Thọ|Quảng Ngãi|Quảng Ninh|Quảng Trị|Sơn La|Tây Ninh|Thái Nguyên|Thanh Hóa|TP. Hồ Chí Minh|Tuyên Quang|Vĩnh Long'.split('|');
+const names=g=>P('Nguyễn Trần Lê Phạm Hoàng Huỳnh Phan Vũ Võ Đặng Bùi Đỗ Hồ Ngô Dương'.split(' '))+' '+P((g==='Nam'?'Minh Khôi|Minh Khải|Quang Minh|Tuấn Anh|Gia Huy|Anh Dũng|Đức Anh|Hải Đăng|Hoàng Nam|Văn Long|Quốc Bảo':'Minh Anh|Minh Chi|Minh Khuê|Ngọc Mai|Thu Hà|Hải Yến|Phương Thảo|Bảo Ngọc|Khánh Linh|Quỳnh Anh|Thanh Hương').split('|'));
+const backgrounds=['Khó khăn','Bình thường','Khá giả','Giàu có'],degrees=['Chưa tốt nghiệp','THPT','Cao đẳng nghề','Đại học','Thạc sĩ','Tiến sĩ'],majors=['Kỹ thuật – CNTT','Kinh tế','Khoa học','Giáo dục','Y tế','Luật','Nghệ thuật','Ngoại ngữ'];
+// Nghề: tên, lương thấp/cao (triệu đồng/tháng), học vấn, ngành học, hình thức thu nhập.
+const jobs=[['Phục vụ',4.5,7,0,-1],['Công nhân',5.5,8,0,-1],['Bán hàng',5,8,0,-1],['Nông dân',4,8,0,-1,'free'],['Tài xế',7,12,1,-1,'free'],['Thợ điện',7,11,2,0],['Đầu bếp',6,10,2,-1],['Văn phòng',6,10,1,-1],['Kế toán',7,11,3,1],['Kỹ sư',9,15,3,0],['Lập trình viên',10,18,3,0],['Nhà nghiên cứu',8,13,4,2],['Giáo viên',6,10,3,3],['Bác sĩ',8,15,3,4],['Điều dưỡng',6,10,3,4],['Luật sư',8,14,3,5],['Thiết kế',7,13,2,6],['Biên dịch',7,13,3,7],['Giảng viên',10,16,5,-1],['Freelancer',4,12,1,-1,'free']];
+const labels={h:'Sức khỏe',v:'Hạnh phúc',i:'Trí tuệ',l:'Ngoại hình',g:'Học lực',d:'Kỷ luật',k:'Kinh nghiệm kỹ năng',c:'Tự tin',r:'Uy tín',f:'Gia đình',t:'Căng thẳng'};
+let s=null,tab=0,actions=[],msg='',panel='',cfg={name:'Nguyễn Minh Khôi',sex:'Nam',city:'Hà Nội',bg:1},db={};
+// Dữ liệu sự kiện: mã|tuổi|điều kiện|đối tượng|tiêu đề|nội dung|lựa chọn~tác động~điều kiện
+const data=`
+birth|0-0||none|Chào đời|Bạn vừa chào đời. Gia đình chuẩn bị đón bạn về nhà.|Người thân thay nhau chăm sóc~f:6;Cha mẹ nhờ ông bà hỗ trợ~f:8
+b1|1-2||none|Tập đi|Bạn chập chững những bước đầu tiên.|Người lớn kiên nhẫn dìu bạn~h:4 c:4;Gia đình bố trí chỗ chơi an toàn~h:3
+b2|1-3||none|Tập nói|Bạn bắt đầu gọi những từ đầu tiên.|Cha mẹ trò chuyện thường xuyên~i:5;Ông bà kể chuyện cho bạn~f:5 i:3
+b3|1-5||parent|Bé bị ốm|%p phải chăm sóc bạn khi bạn bị ốm.|Gia đình liên hệ bác sĩ~h:5 f:4;Người lớn thu xếp thời gian chăm sóc~h:3 f:6
+b4|2-5||none|Một em bé trong nhà|Gia đình đón thêm thành viên.|Cha mẹ giúp bạn làm quen với em~sibling f:5;Người lớn dành phần lớn thời gian cho em~sibling f:-4
+b5|2-5||none|Chiếc áo Tết|Người lớn đưa bạn đi chọn quần áo mới.|Gia đình chọn áo dài~v:5;Gia đình chọn bộ quần áo giản dị~f:4
+b6|3-5||none|Lần đầu xa nhà|Cha mẹ đưa bạn đến lớp mẫu giáo.|Người thân cùng giáo viên giúp bạn thích nghi~c:5 f:5;Gia đình đón bạn sớm vài ngày đầu~v:5
+b7|3-5||none|Tranh nhau đồ chơi|Bạn khóc vì một bạn khác lấy đồ chơi.|Người lớn hướng dẫn chia sẻ~d:4;Giáo viên giúp hai bạn chơi luân phiên~c:3
+b8|1-5||none|Sinh nhật ở nhà|Gia đình tổ chức một buổi sinh nhật nhỏ.|Chụp ảnh kỷ niệm~f:5;Mời ông bà đến ăn cơm~v:6
+m3|3-3||none|Chọn trường mẫu giáo|Gia đình cân nhắc môi trường chăm sóc bạn.|Mầm non gần nhà~school:Mầm_non_Hòa_Bình;Mầm non có nhiều hoạt động~school:Mầm_non_Ánh_Dương
+m6|6-6||none|Vào lớp 1|Gia đình cần chọn trường tiểu học.|Tiểu học công lập gần nhà~school:Tiểu_học_Hòa_Bình class;Tiểu học Minh Đức~school:Tiểu_học_Minh_Đức class;Tiểu học tư thục Ánh Dương~school:Tiểu_học_Ánh_Dương class~rich
+m10|10-10||none|Chia tay tiểu học|Bạn đã đến cuối năm lớp 5.|Chụp ảnh cùng lớp~v:6;Viết lưu bút~v:5;Giữ liên lạc với bạn thân~f:3
+m11|11-11||none|Chọn trường cấp 2|Bạn và cha mẹ cân nhắc trường THCS.|THCS gần nhà~school:THCS_Hòa_Bình class;THCS Minh Đức~school:THCS_Minh_Đức class~g>=55;THCS tư thục Ánh Dương~school:THCS_Ánh_Dương class~rich
+m14|14-14||none|Đăng ký nguyện vọng lớp 10|Bạn phải cân nhắc học lực và khả năng đi lại.|THPT chuyên~target:2 g:3;THPT công lập gần nhà~target:1;Giáo dục thường xuyên kết hợp học nghề~target:0
+m15|15-15||none|Kết quả thi vào lớp 10|Điểm thi quyết định những lựa chọn của bạn.|Xem kết quả và nhập học~admit;Chọn trung tâm giáo dục thường xuyên~school:Trung_tâm_GDTX class
+m16|16-16||none|Định hướng môn học|Bạn muốn ưu tiên nhóm môn nào?|Toán và khoa học tự nhiên~track:Tự_nhiên g:4;Khoa học xã hội~track:Xã_hội g:4;Công nghệ và thực hành~track:Công_nghệ k:6
+m17|17-17||none|Năm cuối phổ thông|Bạn chuẩn bị thi tốt nghiệp.|Ôn tập có kế hoạch~g:10 d:5;Vừa ôn tập vừa tìm hiểu trường nghề~g:5 k:5;Tự học với thời gian linh hoạt~g:3 t:-4
+m18|18-18||none|Kết quả tốt nghiệp|Đã đến lúc nhận kết quả kỳ thi phổ thông.|Xem điểm thi~graduate
+path|18-119||none|Chọn hướng đi|Bạn cân nhắc con đường sau phổ thông.|Đăng ký đại học~now:uni~diploma;Học nghề~now:trade;Tìm việc làm~now:work;Dành thời gian định hướng~v:3
+uni|18-55||none|Chọn đại học|Các trường có yêu cầu và học phí khác nhau.|Đại học Quốc gia mô phỏng~school:Đại_học_Quốc_gia now:major~g>=75;Đại học công lập địa phương~school:Đại_học_Địa_phương now:major~g>=45;Đại học tư thục~school:Đại_học_Ánh_Dương now:major~rich;Chọn trường nghề~now:trade;Tạm hoãn nhập học~v:2
+major|18-55||none|Chọn ngành|Bạn muốn theo học lĩnh vực nào?|Kỹ thuật và CNTT~major:0 study:3;Kinh tế~major:1 study:3;Khoa học~major:2 study:3;Giáo dục~major:3 study:3;Y tế~major:4 study:3;Luật~major:5 study:3;Nghệ thuật~major:6 study:3;Ngoại ngữ~major:7 study:3
+trade|18-60||none|Chọn trường nghề|Bạn muốn học nghề để sớm đi làm.|Cao đẳng kỹ thuật~school:Cao_đẳng_Kỹ_thuật major:0 study:2;Cao đẳng dịch vụ~school:Cao_đẳng_Dịch_vụ major:1 study:2;Cao đẳng thiết kế~school:Cao_đẳng_Thiết_kế major:6 study:2
+work|18-65||none|Tìm công việc đầu tiên|Bạn chưa có nhiều kinh nghiệm làm việc.|Phục vụ~apply:0;Công nhân~apply:1;Bán hàng~apply:2;Làm nông nghiệp~apply:3;Tiếp tục tìm hiểu~v:2
+s1|6-17|school|peer|Bạn cùng bàn|Giáo viên xếp bạn ngồi cạnh %p.|Chủ động làm quen~friend b:10;Chia sẻ đồ dùng học tập~friend b:7;Chỉ chào hỏi~b:2
+s2|6-14|school|peer|Quên mang bút|%p cho bạn mượn bút trong giờ học.|Cảm ơn và trả lại~b:8;Quên trả bút~b:-6;Hỏi mượn giáo viên~c:3
+s3|6-17|school|peer|Sinh nhật bạn cùng lớp|%p mời bạn đến dự sinh nhật.|Xin phép gia đình đến dự~friend b:10 v:5;Làm thiệp chúc mừng~b:7;Xin phép vắng mặt~b:-2
+s4|6-14|school|peer|Tranh cãi giờ ra chơi|Bạn và %p giận nhau vì một trò chơi.|Chủ động làm hòa~b:10;Chờ bạn xin lỗi~b:-5;Không chơi cùng nữa~b:-15
+s5|6-17|school|none|Họp phụ huynh|Giáo viên trao đổi về tình hình học tập.|Cùng cha mẹ điều chỉnh cách học~g:7 f:5;Gia đình tăng kỳ vọng~g:4 t:8;Xin thêm thời gian vui chơi~v:5
+s6|6-17|school|peer|Bài kiểm tra điểm thấp|%p hiểu rõ bài mà bạn chưa làm được.|Nhờ bạn giải thích~g:6 b:7;Hỏi thầy cô~g:7;Giấu điểm~t:5
+s7|6-15|school|none|Trung thu ở trường|Lớp tổ chức phá cỗ và rước đèn.|Cùng các bạn làm đèn lồng~v:7;Chia bánh cho cả nhóm~r:5;Về ăn Trung thu cùng gia đình~f:7
+s8|7-17|school|peer|Chuyến tham quan|Bạn cùng nhóm với %p trong chuyến đi của trường.|Cùng khám phá~friend b:8 v:5;Chụp ảnh lưu niệm~b:6;Chú ý nghe hướng dẫn~i:5
+s9|6-17|school|none|Ngày Nhà giáo Việt Nam|Lớp muốn chuẩn bị một món quà cho thầy cô.|Viết thiệp~r:4;Tham gia văn nghệ~c:5;Cùng lớp trang trí~v:5
+s10|8-17|school|peer|Một người bạn đang buồn|%p vừa nhận điểm kiểm tra không tốt.|An ủi bạn~b:9;Cùng ôn bài~b:10 g:4;Cho bạn thời gian riêng~b:2
+s11|9-17|school|peer|Tin đồn trong lớp|Bạn nghe rằng %p đã nói xấu mình.|Hỏi trực tiếp~b:4 c:5;Giận và tránh mặt~b:-13;Nhờ giáo viên hỗ trợ~r:3
+s12|10-17|school|peer|Bài tập nhóm|Bạn phải làm một bài tập cùng %p.|Phân chia công việc~g:5 b:8;Làm phần lớn công việc~k:5 t:7;Để bạn làm hết~b:-10
+s13|12-17|school|none|Bầu lớp trưởng|Lớp đang lựa chọn ban cán sự.|Ứng cử~leader;Ứng cử tổ trưởng~c:5;Không tham gia~v:3
+s14|12-17|school|friend|Một bí mật|%p kể cho bạn nghe chuyện riêng của mình.|Giữ kín và lắng nghe~b:12 r:4;Khuyên bạn tìm hỗ trợ~b:7;Kể cho nhóm bạn khác~b:-15 r:-6
+s15|12-17|school|none|Học thêm|Bạn chưa theo kịp một số môn.|Tự ôn tập~g:6 d:5;Xin cha mẹ cho học thêm~g:8 t:3;Học nhóm~g:5
+s16|14-17|school|peer|Rung động đầu đời|Bạn nhận ra mình có cảm tình với %p.|Bày tỏ một cách tôn trọng~crush b:10;Giữ riêng trong lòng~crush;Tiếp tục làm bạn~friend b:6
+s17|15-17|school|peer|Ảnh kỷ yếu|Bạn và %p đang chuẩn bị cho ngày chia tay trường.|Chụp ảnh cùng nhau~b:8 v:5;Chụp ảnh tập thể~v:6;Viết lưu bút~b:5
+s18|12-17||none|Điểm số và điện thoại|Cha mẹ lo bạn dùng điện thoại quá nhiều.|Thống nhất thời gian sử dụng~d:6;Dùng điện thoại lén vào ban đêm~t:5 +late;Giải thích nhu cầu học tập~f:5
+s19|7-17||none|Kỳ nghỉ hè|Bạn có một kỳ nghỉ dài.|Về quê thăm họ hàng~f:8;Chơi cùng bạn bè~v:7;Ở nhà đọc sách~i:5
+s20|8-17||none|Mất đồ dùng học tập|Bạn không tìm thấy chiếc cặp của mình.|Bình tĩnh tìm lại~d:4;Nhờ người lớn giúp~f:5;Buồn và lo lắng~v:-4
+s21|13-17||none|Áp lực thi cử|Bạn lo mình không đạt được kỳ vọng.|Chia nhỏ thời gian ôn tập~g:7 t:-4;Học đến khuya~g:5 +late h:-5;Tâm sự với gia đình~f:6 t:-6
+u1|18-32|study|peer|Tuần lễ nhập học|Bạn gặp %p trong lớp mới.|Cùng tìm phòng học~friend b:9;Rủ nhau ăn trưa~friend b:8;Chào hỏi xã giao~b:2
+u2|18-32|study|peer|Tìm người ở ghép|%p hỏi bạn có muốn thuê nhà chung không.|Thỏa thuận rõ chi phí~shared friend b:8;Chọn ký túc xá~dorm;Ở riêng~rent
+u3|18-35|study|peer|Thi cuối kỳ|Bạn và %p phải vượt qua một môn khó.|Cùng ôn tập~g:8 b:8;Tự học~g:7;Xin thi lại nếu cần~t:5
+u4|18-35|laststudy|none|Đề tài tốt nghiệp|Bạn cần lựa chọn đề tài cuối khóa.|Đề tài ứng dụng~k:9;Đề tài nghiên cứu~i:6 k:5;Đề tài vừa sức~g:7
+u5|18-35|study|none|Học phí tăng|Học phí năm nay cao hơn dự kiến.|Tiếp tục học và cân đối ngân sách~+tuition;Xin gia đình hỗ trợ~f:4;Làm thêm bán thời gian~studentwork
+u6|18-35|study|none|Thực tập|Đã đến lúc tìm hiểu môi trường làm việc thực tế.|Thực tập có phụ cấp~m:5 k:7;Thực tập gần nhà~k:5 f:4;Tập trung hoàn thành môn học~g:6
+w1|18-65|job|cowork|Ngày làm việc cùng đồng nghiệp|%p và bạn được giao chung nhiệm vụ.|Thống nhất trách nhiệm~b:8 k:4;Tự xử lý phần việc~k:3;Bất đồng cách làm~b:-6
+w2|18-65|job|none|Đánh giá cuối năm|Quản lý muốn trao đổi về kết quả công việc.|Trình bày thành tích~review;Xin góp ý~k:6;Trao đổi về khối lượng việc~t:-6
+w3|18-65|job|none|Làm thêm giờ|Nơi làm việc đang có nhiều đơn hàng.|Nhận làm thêm~m:4 t:7;Thương lượng lịch làm~t:-3 r:3;Từ chối để nghỉ ngơi~v:6
+w4|20-65|job|none|Công việc thiếu ổn định|Doanh nghiệp đang gặp khó khăn.|Chuẩn bị quỹ dự phòng~+save;Tiếp tục làm việc~r:3;Chủ động nghỉ việc~quit
+w5|20-65|job|cowork|Mâu thuẫn công sở|Bạn và %p bất đồng quan điểm.|Trao đổi riêng~b:7 r:4;Tranh cãi công khai~b:-12 r:-5;Xin ý kiến quản lý~r:3
+w6|20-65|job|none|Công sức không được ghi nhận|Bạn cảm thấy mình bị đánh giá thấp.|Trao đổi có căn cứ~r:7 c:5;Im lặng~t:7;Xem xét tìm việc khác~v:-2
+w7|20-65|job|none|Thay đổi quản lý|Bạn phải làm quen với cấp trên mới.|Tìm hiểu cách làm việc~k:5;Giữ nguyên thói quen~d:3;Khó thích nghi~t:6
+w8|22-65|job|none|Công ty tái cơ cấu|Một số vị trí có thể bị cắt giảm.|Chờ thông báo và chuẩn bị dự phòng~layoff;Chủ động xin nghỉ~quit;Hỏi rõ quyền lợi của mình~layoff
+w9|22-65|job|none|Muốn nghỉ phép|Bạn cần thời gian cho bản thân.|Dùng ngày phép hưởng lương~h:5 v:6;Xin nghỉ không lương một tháng~unpaid:1 v:8;Tiếp tục đi làm~t:4
+w10|23-65|job|none|Cơ hội phụ trách nhóm|Quản lý muốn giao thêm trách nhiệm trong cùng nghề.|Thử sức~review t:6;Tiếp tục làm chuyên môn~k:6;Ưu tiên gia đình~f:6
+l1|18-75|single|new|Một cuộc gặp gỡ|Bạn gặp %p trong một buổi gặp mặt.|Xin giữ liên lạc~friend b:9;Trò chuyện như bạn bè~friend b:5;Chào tạm biệt~b:1
+l2|18-75|single|friend|Có tình cảm với bạn|Bạn cảm thấy ngày càng thân thiết với %p.|Thổ lộ tình cảm~love;Giữ tình bạn~b:6;Tìm hiểu thêm~b:4
+l3|18-100|pair|partner|Một buổi hẹn|Bạn và %p có một ngày rảnh.|Đi uống cà phê~cost:.25 b:9;Cùng đi dạo~b:7;Xem phim~cost:.4 v:5 b:6
+l4|18-100|pair|partner|Quên ngày đặc biệt|%p buồn vì bạn quên một dịp quan trọng.|Xin lỗi~b:10;Tổ chức bù~cost:1 b:13;Coi như không có gì~b:-13
+l5|19-90|dating|partner|Ra mắt gia đình|%p muốn giới thiệu bạn với cha mẹ.|Đến thăm và mang quà~cost:.5 b:10 +introduced;Đến thăm giản dị~b:7 +introduced;Xin để dịp khác~b:-3
+l6|20-100|pair|partner|Bất đồng về nơi sống|Hai bạn chưa thống nhất kế hoạch tương lai.|Cùng tìm phương án~b:10;Ưu tiên lựa chọn của mình~b:-12;Tạm thời chưa quyết định~b:-3
+l7|21-90|dating|partner|Bàn chuyện cưới xin|Bạn và %p cân nhắc kết hôn.|Cầu hôn~engage~bond>=65;Chờ thêm~b:4;Chưa muốn kết hôn~b:-3
+wedding|21-100|engaged|partner|Lễ ăn hỏi và đám cưới|Hai bạn bàn chi phí tổ chức lễ cưới.|Cưới giản dị, đăng ký kết hôn~marry:20~cash>=20;Đám cưới đông đủ họ hàng~marry:80~cash>=80;Hoãn để tiết kiệm thêm~b:2
+l8|22-55|married|partner|Kế hoạch có em bé|Hai vợ chồng cân nhắc chuyện sinh con.|Chuẩn bị đón con~kid~cash>=10;Chờ ổn định hơn~b:5;Chưa muốn có con~b:3
+l9|22-110|married|partner|Phân chia việc nhà|Hai người cảm thấy việc nhà chưa được chia đều.|Thống nhất trách nhiệm~b:12 f:5;Thuê người hỗ trợ~cost:3 b:8;Không thay đổi~b:-8
+l10|22-110|married|partner|Tiền chung hay tiền riêng?|Hai bạn trao đổi về ngân sách gia đình.|Lập quỹ chung và kế hoạch~+save b:8;Giữ quyền quyết định chung~b:5;Tranh cãi về tiền bạc~b:-9
+l11|22-110|married|partner|Một ngày không vui|Vợ hoặc chồng cảm thấy thiếu sự quan tâm.|Lắng nghe~b:12;Dành một buổi riêng cho nhau~b:9 v:5;Tiếp tục bận rộn~b:-10
+l12|25-105|kids|child|Con không chịu nghe lời|%p muốn làm khác điều bạn yêu cầu.|Bình tĩnh lắng nghe~b:10;Cứng rắn đặt quy tắc~b:-4;Nhờ người thân hỗ trợ~f:5
+l13|25-105|schoolkid|child|Điểm số của con|%p gặp khó khăn trong học tập.|Cùng tìm phương pháp học~b:12;Đăng ký học thêm~cost:3 b:5;Trách mắng~b:-12
+l14|30-110|teenkid|child|Con có chính kiến riêng|%p muốn tự chọn hướng đi.|Tôn trọng lựa chọn~b:13;Cùng tìm hiểu~b:8;Áp đặt kỳ vọng~b:-15
+l15|35-119|grownkid|child|Con muốn sống tự lập|%p cân nhắc dọn ra ở riêng.|Ủng hộ con~b:10;Hỗ trợ một khoản tiền~cost:15 b:13;Muốn con ở lại~b:-6
+l16|22-119|pair|partner|Mâu thuẫn kéo dài|Tình cảm của hai bạn không còn như trước.|Cùng tháo gỡ~b:13;Cho nhau không gian~b:4;Chấm dứt mối quan hệ~split
+c1|0-119||child|Sinh nhật đầu đời của con|Gia đình có dịp lưu lại kỷ niệm đầu đời của %p.|Tổ chức trong nhà~f:5;Mời họ hàng thân thiết~cost:2 f:6
+c6|0-119||child|Con vào lớp 1|%p cần chuẩn bị sách vở và trường học.|Chọn trường gần nhà~b:8;Cùng con mua đồ dùng~cost:1 b:10
+c18|0-119||child|Con tốt nghiệp phổ thông|%p chuẩn bị quyết định tương lai.|Tôn trọng lựa chọn của con~b:12;Cùng con tìm hiểu trường~b:8;Yêu cầu con chọn theo ý mình~b:-8
+f1|18-119||none|Chi phí sinh hoạt tăng|Giá cả ảnh hưởng đến ngân sách hiện tại.|Điều chỉnh ngân sách~+save d:5;Giữ mức chi cũ~cost:4;Tìm cách tiết kiệm điện nước~d:4
+f2|18-119|renting|none|Chủ nhà tăng tiền thuê|Bạn phải cân nhắc lại nơi ở.|Tiếp tục thuê~+rentup;Chuyển sang nhà rẻ hơn~cheap;Tìm chỗ ở ghép~shared
+f3|22-119|house|none|Nhà xuống cấp|Căn nhà phát sinh hỏng hóc.|Sửa chữa~cost:15;Sửa tạm~cost:4;Trì hoãn~+repair
+f4|22-119|car|none|Ô tô gặp sự cố|Xe cần được bảo dưỡng.|Mang xe đi sửa~cost:6;Bán xe~sellcar
+f5|18-119|debt|none|Áp lực trả nợ|Bạn cần xem lại khoản vay.|Trả bớt nợ~repay;Cắt giảm chi tiêu~+save;Thảo luận phương án trả nợ~t:3
+f6|22-75|money|none|Ý định mở cửa hàng|Bạn muốn thử kinh doanh nhỏ.|Đầu tư vốn 50 triệu~startbiz~cash>=50;Nghiên cứu thị trường~k:5;Chưa kinh doanh~v:2
+f7|22-85|biz|none|Cửa hàng vắng khách|Doanh thu thấp hơn mong đợi.|Giảm quy mô~shrink;Tiếp tục duy trì~cost:5;Đóng cửa~sellbiz
+f8|22-85|biz|none|Khách hàng đông hơn|Cơ sở kinh doanh có thêm khách.|Mở rộng vừa sức~grow~cash>=20;Giữ quy mô~k:4;Dành thêm thời gian nghỉ~t:-5
+h1|18-119||none|Khám sức khỏe|Bạn muốn kiểm tra sức khỏe định kỳ.|Đi khám~cost:1.5 h:7;Thu xếp khám sau~v:1
+h2|18-119||none|Một lần bị ốm|Bạn phải nghỉ ngơi vài ngày.|Chăm sóc và nghỉ ngơi~cost:1 h:5;Đi khám khi cần~cost:2 h:7
+h3|18-100||none|Tai nạn sinh hoạt|Bạn bị thương nhẹ trong một sự cố.|Đi khám và phục hồi~cost:3 h:3;Nghỉ ngơi và theo dõi~h:1
+h4|20-100||none|Mệt mỏi kéo dài|Bạn thấy khó duy trì nhịp sống.|Điều chỉnh sinh hoạt~h:6 t:-10 -late;Tâm sự với người thân~f:6 t:-7;Tiếp tục chịu đựng~h:-5
+h5|40-119||none|Sức khỏe thay đổi|Bạn nhận thấy thể lực không còn như trước.|Vận động phù hợp~h:7 +fit;Kiểm tra sức khỏe~cost:2 h:8;Nghỉ ngơi nhiều hơn~h:3
+t1|3-17||none|Tết Nguyên đán|Gia đình chuẩn bị đón năm mới.|Về quê chúc Tết~f:8 lixi;Cùng gia đình trang trí nhà~f:6 v:6;Ăn Tết tại nhà~v:5
+t2|18-119||parent|Tết về nhà|%p hỏi bạn năm nay có về ăn Tết không.|Về sum họp~cost:1.5 f:10 b:8;Gọi điện chúc Tết~b:5;Bận việc, hẹn dịp khác~b:-5
+t3|18-119|married|partner|Tết bên nội hay bên ngoại?|Hai người phải sắp xếp lịch thăm gia đình.|Chia đều thời gian~b:9 f:8;Luân phiên từng năm~b:8;Chỉ ưu tiên một bên~b:-10
+t4|8-119||dead|Ngày giỗ|Gia đình tưởng nhớ %p.|Tham gia chuẩn bị cùng họ hàng~f:9;Gặp gỡ gia đình~f:7;Không thể tham dự~f:-2
+t5|18-119||friend|Đám cưới bạn bè|%p gửi thiệp mời bạn dự lễ cưới.|Đến chung vui~cost:.7 b:12;Gửi lời chúc và quà~cost:.4 b:7;Xin phép vắng mặt~b:-2
+t6|18-119||friend|Bạn bè đón em bé|%p báo tin gia đình vừa có thêm thành viên.|Đến thăm~cost:.3 b:10;Gửi lời chúc~b:6
+t7|0-119||dead|Tang lễ người thân|Gia đình chuẩn bị tiễn biệt %p.|Gia đình cùng lo hậu sự~funeral f:9;Dành thời gian tưởng nhớ~f:6 v:-3
+t8|6-119||parent|Sinh nhật người thân|Gia đình chuẩn bị sinh nhật cho %p.|Dành thời gian về thăm~f:8 b:9;Chúc mừng từ xa~b:5
+t9|18-119||none|Một đám cưới họ hàng|Gia đình nhận được lời mời chung vui.|Đi dự cùng người thân~cost:.5 f:8;Gửi quà mừng~cost:.3 f:4
+o1|30-100||parent|Cha mẹ lớn tuổi|%p cần được quan tâm nhiều hơn.|Thường xuyên về chăm sóc~b:10 f:8;Hỗ trợ chi phí~cost:5 b:8;Giữ liên lạc qua điện thoại~b:4
+o2|60-85|job|none|Nghỉ hưu|Bạn cân nhắc khép lại sự nghiệp.|Nghỉ hưu~retire;Tiếp tục làm việc~r:3;Giảm giờ làm~parttime
+o3|60-119||none|Nhịp sống tuổi già|Bạn có thêm thời gian cho mình.|Đi bộ cùng hàng xóm~h:5 v:6;Viết hồi ký~v:8;Thăm con cháu~f:8
+o4|55-119|grownkid|child|Cuối tuần sum họp|%p đưa gia đình về thăm bạn.|Cùng nấu một bữa cơm~b:10 v:8;Kể chuyện ngày trước~f:9;Dành quà cho con cháu~cost:2 b:8
+o5|65-119||none|Sắp xếp di sản|Bạn suy nghĩ về tương lai của người thân.|Chia đều cho các con~+legacy f:5;Ghi lại mong muốn~d:4;Chưa quyết định~v:2
+`;
+for(const line of data.trim().split('\n')){let [id,range,cond,who,title,body,opts]=line.split('|'),[min,max]=range.split('-').map(Number);db[id]={id,min,max,cond,who,title,body,opts:opts.split(';').map(x=>x.split('~'))}}
+const fixed=new Set(['birth','m3','m6','m10','m11','m14','m15','m16','m17','m18','path','uni','major','trade','work','wedding','c1','c6','c18','t5','t6','t7']);
+function person(role,sex,age){let p={id:++s.uid,role,sex,name:names(sex),age,bond:R(35,65),alive:true,friend:false,married:false,kids:0};s.people.push(p);return p}
+const get=id=>s.people.find(p=>p.id===id),partner=()=>get(s.partner),children=()=>s.people.filter(p=>p.role==='Con'&&p.alive),urban=()=>['Hà Nội','TP. Hồ Chí Minh','Đà Nẵng','Hải Phòng','Cần Thơ'].includes(s.city),region=()=>urban()?1.18:.93;
+function log(t){s.logs.unshift({age:s.age,t})}
+function ledger(){return{age:s.age,opening:s.cash-s.debt,inc:{},out:{},months:[],closing:null}}
+function amount(obj,k,v){obj[k]=(obj[k]||0)+v}
+function total(obj){return Object.values(obj).reduce((a,b)=>a+b,0)}
+function credit(v){s.cash+=v;if(s.cash<0){s.debt-=s.cash;s.cash=0}}
+function income(k,v){if(v>0){credit(v);amount(s.book.inc,k,v)}}
+function spend(k,v){if(v>0){credit(-v);amount(s.book.out,k,v)}}
+function net(){return s.cash+s.invest+s.business+s.assets.reduce((n,x)=>n+x.value,0)-s.debt}
+function random(){let sex=P(['Nam','Nữ']);return{name:names(sex),sex,city:P(cities),bg:P([0,1,1,1,2,2,3])}}
+function create(c,age=0,estate=0){
+s={...c,version:6,age,year:c.year||2026,gen:c.gen||1,alive:true,uid:0,people:[],partner:null,married:false,engaged:false,h:R(75,100),v:R(65,95),i:R(35,80),l:R(40,95),g:R(45,70),d:R(35,70),k:5,c:45,r:50,f:80,t:8,school:'Chưa đi học',classid:0,target:1,track:'Chưa chọn',major:-1,edu:age>=18?1:0,study:null,job:-1,salary:0,exp:0,wait:0,probation:0,unpaid:0,leave:0,pension:0,studentwork:false,cash:estate,debt:0,invest:0,business:0,assets:[],housing:age>=18?'rent':'family',flags:{},pending:[],logs:[],seen:{},turns:0,book:null,history:[]};
+if(!age){for(let [role,sex] of [['Cha','Nam'],['Mẹ','Nữ'],['Ông','Nam'],['Bà','Nữ']]){let p=person(role,sex,R(['Cha','Mẹ'].includes(role)?24:49,['Cha','Mẹ'].includes(role)?36:65));p.bond=90}}
+if(age>=6&&age<18){s.school=age<11?'Tiểu học Hòa Bình':age<15?'THCS Hòa Bình':'THPT Hòa Bình';classmates()}
+s.book=ledger();tab=0;panel='';log(age?'Tôi tiếp nối một thế hệ trong gia đình.':'👶 Tôi sinh ra tại '+s.city+', gia đình '+backgrounds[s.bg].toLowerCase()+'.');if(!age)push('birth')
+}
+function classmates(){s.classid++;for(let i=0;i<6;i++){let p=person('Bạn cùng lớp',P(['Nam','Nữ']),Math.max(6,s.age+R(-1,1)));p.classid=s.classid}}
+function candidates(w,id){
+let arr=s.people.filter(p=>p.alive);
+if(w==='none'||w==='new')return[null];
+if(w==='peer')return arr.filter(p=>p.role==='Bạn cùng lớp'&&p.classid===s.classid);
+if(w==='parent')return arr.filter(p=>['Cha','Mẹ'].includes(p.role));
+if(w==='dead')return s.people.filter(p=>!p.alive&&['Cha','Mẹ','Ông','Bà','Con','Em','Vợ/chồng'].includes(p.role));
+if(w==='friend')return arr.filter(p=>p.friend&&p.id!==s.partner&&(s.age<18||p.age>=18)&&(id!=='l2'||!p.married));
+if(w==='partner')return partner()?.alive?[partner()]:[];
+if(w==='cowork')return arr.filter(p=>p.role==='Đồng nghiệp'&&p.company===s.company);
+if(w==='child')return children().filter(p=>id==='c1'?p.age===1:id==='c6'?p.age===6:id==='c18'?p.age===18:id==='l13'?p.age>=6&&p.age<=17:id==='l14'?p.age>=13&&p.age<=19:id==='l15'||id==='o4'?p.age>=18:p.age>=3);
+return[]
+}
+function ok(k,p){
+if(!k)return true;
+let m=k.match(/^(\w+)>=(\d+(?:\.\d+)?)$/);if(m)return(m[1]==='bond'?p?.bond||0:s[m[1]]||0)>=+m[2];
+let c={rich:s.bg>=2,school:s.age>=6&&s.age<18,study:!!s.study,laststudy:!!s.study&&s.study.end===s.age+1,diploma:s.edu>=1,job:s.job>=0,single:!s.partner,pair:!!s.partner,dating:!!s.partner&&!s.married&&!s.engaged,engaged:s.engaged&&!!partner(),married:s.married,kids:children().some(p=>p.age>=3),schoolkid:children().some(p=>p.age>=6&&p.age<=17),teenkid:children().some(p=>p.age>=13&&p.age<=19),grownkid:children().some(p=>p.age>=18),renting:['rent','cheap','shared'].includes(s.housing),house:s.assets.some(x=>x.name==='Nhà'),car:s.assets.some(x=>x.name==='Ô tô'),debt:s.debt>0,money:s.cash>=30,biz:s.business>0};
+return k in c?c[k]:!!s.flags[k]
+}
+function eligible(e){return e&&s.age>=e.min&&s.age<=e.max&&ok(e.cond)&&candidates(e.who,e.id).length>0&&(e.id!=='b4'||!s.people.some(p=>p.role==='Em'))&&(e.id!=='l16'||partner()?.bond<45)&&(e.id!=='f6'||!s.business)}
+function push(id,p=null,front=false){let e=db[id];if(!e||s.pending.some(x=>x.id===id&&(p==null||x.pid===p.id)))return;
+if(!p&&e.who==='new'){p=person('Người quen',P(['Nam','Nữ']),Math.max(18,s.age+R(-4,4)))}else if(!p&&e.who!=='none')p=P(candidates(e.who,id));if(e.who!=='none'&&!p)return;
+let q={id,pid:p?.id||null};front?s.pending.unshift(q):s.pending.push(q);s.seen[id]=s.age}
+function qualification(j){return s.edu>=j[3]&&(j[4]===-1||s.major===j[4])}
+function applyjob(i){
+let j=jobs[i];if(!j||!qualification(j)||s.age<18)return;
+if(s.job===i){msg='Bạn đã làm công việc này.';return}
+if(R(1,100)>Math.min(95,65+s.k*.2+s.c*.15)){log('Hồ sơ ứng tuyển '+j[0]+' chưa được chấp nhận.');return}
+s.job=i;s.salary=Math.round((j[1]+Math.random()*(j[2]-j[1]))*region()*10)/10;s.exp=0;s.wait=R(0,3);s.probation=j[5]==='free'?0:2;s.pension=0;s.company=(s.company||0)+1;
+for(let i=0;i<3;i++){let p=person('Đồng nghiệp',P(['Nam','Nữ']),R(20,55));p.company=s.company}
+log('💼 Tôi nhận việc '+j[0]+', mức lương thỏa thuận '+M(s.salary)+'/tháng. '+(s.wait?'Bắt đầu sau '+s.wait+' tháng.':''))
+}
+function study(n){if(s.study||s.edu>=n)return;if(n===3&&s.edu<1){msg='Bạn cần tốt nghiệp phổ thông trước.';return}
+let years=n===2?2:n===3?(s.major===4?6:4):n===4?2:4;
+s.study={level:n,end:s.age+years,tuition:n===2?12:n===3?s.school.includes('Ánh Dương')?48:20:n===4?25:30};
+if(s.job>=0){s.job=-1;s.salary=0}classmates();if(s.housing==='family'&&s.bg<2)s.housing='dorm';log('🎓 Tôi bắt đầu học '+degrees[n]+' tại '+s.school+'.')
+}
+function effect(str,p){
+for(let z of (str||'').split(' ').filter(Boolean)){
+let [k,v]=z.split(':'),n=Number(v);
+if(k in labels)s[k]=cl(s[k]+n);
+else if(k[0]==='+')s.flags[k.slice(1)]=true;
+else if(k[0]==='-')delete s.flags[k.slice(1)];
+else if(k==='b'&&p)p.bond=cl(p.bond+n);
+else if(k==='m')income('Thu nhập phát sinh',n);
+else if(k==='cost'){if(s.age>=18)spend('Chi phí sự kiện',n)}
+else if(k==='school')s.school=v.replaceAll('_',' ');
+else if(k==='class')classmates();
+else if(k==='target')s.target=n;
+else if(k==='track')s.track=v.replaceAll('_',' ');
+else if(k==='major')s.major=n;
+else if(k==='admit'){let score=cl(s.g+R(-12,12));s.school=s.target===0?'Trung tâm GDTX':s.target===2&&score>=78?'THPT Chuyên Minh Đức':score>=40?'THPT Hòa Bình':'Trung tâm GDTX';classmates();log('Điểm xét tuyển mô phỏng: '+score+'/100. Tôi nhập học '+s.school+'.')}
+else if(k==='graduate'){let score=cl(s.g+R(-10,10));if(score>=40){s.edu=Math.max(1,s.edu);log('🎓 Tôi tốt nghiệp phổ thông với điểm '+score+'/100.');push('path',null,true)}else{log('Tôi chưa đỗ tốt nghiệp. Có thể ôn thi lại hoặc học nghề.');push('path',null,true)}}
+else if(k==='now')push(v,null,true);
+else if(k==='study')study(n);
+else if(k==='apply')applyjob(n);
+else if(k==='quit'){s.job=-1;s.salary=0;s.wait=0;s.probation=0;log('Tôi nghỉ việc và chưa có công việc mới.')}
+else if(k==='review'){if(s.k+s.r+s.d>=165&&R(1,100)<65){s.salary*=1+R(3,10)/100;log('📈 Được tăng lương trong công việc hiện tại.')}else log('Mức lương chưa thay đổi.')}
+else if(k==='layoff'){if(R(1,100)<=25){income('Trợ cấp thôi việc',s.salary*R(1,2));s.job=-1;s.salary=0;log('Tôi mất việc. Cần chủ động tìm việc mới.')}else log('Tôi vẫn giữ được công việc.')}
+else if(k==='unpaid')s.unpaid+=n;
+else if(k==='studentwork')s.studentwork=true;
+else if(k==='friend'&&p)p.friend=true;
+else if(k==='crush'&&p)p.crush=true;
+else if(k==='sibling'&&!s.people.some(p=>p.role==='Em'))person('Em',P(['Nam','Nữ']),0);
+else if(k==='leader'){if(s.c+s.r>105){s.r=cl(s.r+5);log('Tôi được bầu làm lớp trưởng.')}else log('Một bạn khác được bầu làm lớp trưởng.')}
+else if(k==='love'&&p&&p.age>=18&&s.age>=18&&!s.partner&&!p.married){if(p.bond>=55&&R(1,100)<80){s.partner=p.id;p.friend=true;log('💗 Tôi và '+p.name+' bắt đầu hẹn hò.')}else log('Người ấy chưa sẵn sàng tiến xa hơn.')}
+else if(k==='engage'&&partner()){s.engaged=true;log('💍 Hai người đã đính hôn.')}
+else if(k==='marry'&&s.engaged&&s.cash>=n&&partner()){spend('Cưới hỏi, lễ gia tiên',n);income('Quà mừng cưới',n*R(20,55)/100);s.married=true;s.engaged=false;p=partner();p.role='Vợ/chồng';p.married=true;p.salary=R(5,11)*region();p.working=R(1,100)<=85;s.housing=s.assets.some(x=>x.name==='Nhà')?'owned':'rent';log('💒 Tôi kết hôn với '+p.name+'. Từ nay ngân sách là ngân sách chung của hai vợ chồng.')}
+else if(k==='split'&&partner()){let q=partner();if(s.married){let share=s.cash*.5;spend('Phân chia tiền chung',share)}q.role='Người cũ';q.married=false;s.partner=null;s.married=false;s.engaged=false;s.v=cl(s.v-12);log('Mối quan hệ đã kết thúc.')}
+else if(k==='kid'&&s.married&&s.age<=55&&children().length<6&&s.cash>=10){let q=person('Con',P(['Nam','Nữ']),0);q.bond=90;spend('Sinh con, đồ sơ sinh',R(8,16));s.leave=4;s.v=cl(s.v+10);log('👶 Gia đình đón '+q.name+'. Một người sẽ giảm thời gian làm việc trong năm tới.')}
+else if(k==='lixi'){income('Lì xì',R(2,10)/10)}
+else if(k==='funeral'){if(s.age>=18)spend('Hiếu sự',R(2,8))}
+else if(['shared','dorm','rent','cheap','family'].includes(k)){s.housing=k;delete s.flags.rentup}
+else if(k==='repay'){let a=Math.min(s.cash,s.debt,50);s.cash-=a;s.debt-=a;amount(s.book.out,'Trả gốc vay',a)}
+else if(k==='startbiz'&&!s.business&&s.cash>=50){spend('Vốn kinh doanh',50);s.business=50;log('Tôi mở một cơ sở kinh doanh nhỏ.')}
+else if(k==='grow'&&s.cash>=20&&s.business){spend('Mở rộng kinh doanh',20);s.business+=20}
+else if(k==='shrink'){income('Thanh lý tài sản kinh doanh',s.business*.25);s.business*=.7}
+else if(k==='sellbiz'){income('Thanh lý kinh doanh',s.business*.8);s.business=0}
+else if(k==='sellcar'){let x=s.assets.find(x=>x.name==='Ô tô');if(x){income('Bán xe',x.value*.95);s.assets=s.assets.filter(y=>y!==x)}}
+else if(k==='retire'&&!s.pension){s.pension=Math.max(2.5,s.salary*.35);s.job=-1;s.salary=0}
+else if(k==='parttime'){s.salary*=.6;s.flags.parttime=true}
+}
+}
+function choose(i){let q=s.pending[0];if(!q)return;let e=db[q.id],p=get(q.pid),o=e.opts[i];if(!o||!ok(o[2],p))return;s.pending.shift();log((s.age<6?'👪 ':'')+e.title+' — '+o[0]+(p?' ('+p.name+')':''));effect(o[1],p);if(s.h<=0)die();prunePending()}
+function prunePending(){s.pending=s.pending.filter(q=>{let e=db[q.id],p=get(q.pid);return e&&ok(e.cond,p)&&(!q.pid||p&&(e.who==='dead'?!p.alive:p.alive))&&(e.who!=='partner'||q.pid===s.partner)})}
+// Mô phỏng thu chi từng tháng, đơn vị triệu đồng; mặt bằng giá tham chiếu 2026.
+function budget(){
+let b=s.book;
+for(let m=1;m<=12;m++){
+let beforeI=total(b.inc),beforeO=total(b.out),working=s.job>=0&&m>s.wait,reason=[];
+if(working){
+let j=jobs[s.job],gross=s.salary;
+if(j[5]==='free'){gross*=R(55,140)/100;reason.push('Thu nhập biến động')}
+else if(s.probation>0){gross*=.85;s.probation--;reason.push('Thử việc')}
+if(s.unpaid>0){gross=0;s.unpaid--;reason.push('Nghỉ không lương')}
+else if(R(1,100)<=5){gross*=.8;reason.push('Nghỉ một số ngày')}
+income('Lương thực nhận',Math.max(0,gross*(j[5]==='free'?.97:.895)-Math.max(0,gross-16)*.04));
+}else if(s.job>=0)reason.push('Chưa bắt đầu việc');
+if(s.pension)income('Lương hưu',s.pension);
+if(s.study&&s.studentwork&&R(1,100)<=75)income('Làm thêm sinh viên',R(8,25)/10);
+if(s.study&&s.bg>0)income('Gia đình hỗ trợ',s.bg*.9);
+if(s.married&&partner()){
+let p=partner(),w=p.age>=62?2.8:p.working?p.salary*.895:0;
+if(s.leave>0){if(w>0)w*=.45;s.leave--;reason.push('Nghỉ chăm con')}
+income('Thu nhập vợ/chồng',w*(R(95,105)/100));
+}
+if(s.business){let revenue=s.business*R(10,26)/100;income('Doanh thu kinh doanh',revenue);spend('Chi phí kinh doanh',revenue*R(70,115)/100)}
+if(m===12&&s.job>=0&&jobs[s.job][5]!=='free'&&s.wait<8&&R(1,100)<=65){income('Thưởng cuối năm',s.salary*R(3,12)/10*(12-s.wait)/12);reason.push('Thưởng')}
+let adults=s.married?2:1,child=children().filter(p=>p.age<18),r=region(),saving=s.flags.save?.88:1;
+spend('Ăn uống',(adults===2?3.6:2.15)*r*saving*R(95,105)/100);
+let rent={family:.6,dorm:.8,shared:1.4,cheap:1.7,rent:s.married?3.3:2.2,owned:0}[s.housing]||0;
+spend('Nhà ở',(rent+(s.flags.rentup?.5:0))*r);
+spend('Điện nước, Internet',(.55+(adults-1)*.3+child.length*.12)*r);
+spend('Đi lại',(.55*adults+(s.assets.some(x=>x.name==='Ô tô')?2:0))*r);
+spend('Y tế, thuốc men',(.25*adults+child.length*.12)*R(70,140)/100);
+spend('Sinh hoạt cá nhân',.65*adults*r*saving);
+for(let p of child)spend(p.age<3?'Sữa, bỉm, chăm trẻ':p.age<6?'Mầm non, nuôi con':'Ăn uống, học hành của con',(p.age<3?2.5:p.age<6?2.7:2.3)*r*saving);
+if(s.study&&(m===1||m===7))spend('Học phí bản thân',s.study.tuition/2*(s.flags.tuition?1.15:1));
+if(s.assets.some(x=>x.name==='Nhà'))spend('Bảo trì nhà',.3);
+if(m===1)spend('Tết, quà biếu, lì xì',(s.married?4:2)*r*saving);
+if(R(1,100)<=13)spend('Hiếu hỉ, quà tặng',R(3,10)/10);
+if(R(1,100)<=8)spend('Chi phí phát sinh',R(5,30)/10);
+if(s.debt>0){spend('Lãi vay',s.debt*.006);let q=Math.min(s.debt,Math.max(0,s.cash-3)*.06);s.cash-=q;s.debt-=q;amount(b.out,'Trả gốc vay',q)}
+b.months.push({m,inc:total(b.inc)-beforeI,out:total(b.out)-beforeO,reason:reason.join(' · ')||'Bình thường'});
+}
+if(s.job>=0){s.exp+=(12-s.wait)/12;s.k=cl(s.k+R(1,3));if(s.exp>=2&&R(1,100)<20+s.d*.2)s.salary*=1+R(2,7)/100}
+s.wait=0;s.unpaid=0;if(s.invest)s.invest*=1+R(-15,18)/100;
+s.assets.forEach(x=>x.value*=x.name==='Nhà'?1+R(-3,5)/100:.91);
+b.closing=s.cash-s.debt;b.net=net();s.history.unshift(b);if(s.history.length>100)s.history.pop();
+log('💰 Tổng kết năm: thu '+M(total(b.inc))+', chi '+M(total(b.out))+'.')
+}
+function die(){s.alive=false;s.pending=[];log('🕊️ Tôi qua đời ở tuổi '+s.age+'.')}
+function next(){
+if(!s.alive||s.pending.length)return;
+if(s.age>=18)budget();
+s.age++;s.turns=0;s.book=ledger();let a=s.age;
+s.h=cl(s.h+R(-2,2)-(a>65?2:0)-(a>85?2:0)+(s.flags.fit?1:0)-(s.flags.late?1:0)-(s.t>75?3:0));
+s.v=cl(s.v+R(-3,3)-(s.debt>100?2:0));s.t=cl(s.t+R(-3,3));if(a<18)s.i=cl(s.i+R(0,2));if(a>45)s.l=cl(s.l-1);
+if(a>=6&&a<18||s.study)s.g=cl(s.g+Math.round((s.i+s.d-100)/25)+R(-4,4));
+if(a===18)income('Gia đình hỗ trợ ra đời',[0,5,30,100][s.bg]);
+if(s.study&&a>=s.study.end){if(s.g>=40){s.edu=s.study.level;log('🎓 Tôi tốt nghiệp '+s.school+' — '+degrees[s.edu]+'.');s.study=null;s.k=cl(s.k+12);s.studentwork=false}else{s.study.end++;log('Tôi cần thêm một năm để hoàn thành chương trình học.')}}
+for(let p of s.people){
+if(!p.alive)continue;p.age++;if(p.friend||p.id===s.partner)p.bond=cl(p.bond-R(0,2));
+if(p.age>=105||p.age>68&&R(1,1000)<(p.age-68)*3){
+let wasPartner=p.id===s.partner;p.alive=false;log('🕊️ '+p.name+' qua đời ở tuổi '+p.age+'.');
+if(wasPartner){s.partner=null;s.married=false;s.engaged=false;p.role='Vợ/chồng'}
+if(['Cha','Mẹ','Ông','Bà','Con','Em','Vợ/chồng'].includes(p.role)){s.v=cl(s.v-12);push('t7',p)}continue
+}
+if(p.role==='Con'&&p.age===1)push('c1',p);
+if(p.role==='Con'&&p.age===6)push('c6',p);
+if(p.role==='Con'&&p.age===18)push('c18',p);
+if(p.friend&&p.id!==s.partner&&p.age>=21&&p.age<=48&&!p.married&&R(1,100)<=5){p.married=true;if(a>=18&&p.bond>=45&&R(1,100)<55)push('t5',p)}
+if(p.friend&&p.id!==s.partner&&p.married&&p.age<48&&p.kids<2&&R(1,100)<=5){p.kids++;if(a>=18&&p.bond>=50)push('t6',p)}
+}
+if(s.h<=0||a>=120||a>72&&Math.random()<(a-70)*.003+(100-s.h)*.0005){die();return}
+if(db['m'+a])push('m'+a,null,true);
+if(s.engaged&&a>=21)push('wedding',partner());
+let pool=Object.values(db).filter(e=>!fixed.has(e.id)&&!e.id.startsWith('t')&&eligible(e)&&(s.seen[e.id]===undefined||a-s.seen[e.id]>=9));
+let count=R(1,100)<=65?2:1;if(a<6)count=1;
+for(let i=0;i<count&&pool.length;i++){let e=P(pool);pool=pool.filter(x=>x!==e);if(s.pending.length<4)push(e.id)}
+if(a>=3&&R(1,100)<=55){
+let holiday=a<18?'t1':s.married&&R(0,1)?'t3':'t2';
+if(eligible(db[holiday])&&a-(s.seen[holiday]??-10)>=2)push(holiday);
+else{let p=['t4','t8','t9'].filter(id=>eligible(db[id])&&a-(s.seen[id]??-10)>=3);if(p.length)push(P(p))}
+}
+prunePending();
+if(!s.pending.length)log('🌿 Một năm bình dị trôi qua.')
+}
+function action(t,fx='',p=null,fn){if(!s.alive||s.pending.length||s.turns>=5||s.age<6)return;s.turns++;log(t);effect(fx,p);if(fn)fn();if(s.h<=0)die()}
+function B(t,fn,css='act',dis=false){return '<button type="button" data-i="'+(actions.push(fn)-1)+'" class="'+css+'" '+(dis?'disabled':'')+'>'+t+'</button>'}
+function bar(t,v,col='#52a67a'){return '<div><div class="row"><small>'+t+'</small><b>'+Math.round(v)+'%</b></div><div class="bar" role="progressbar" aria-label="'+esc(t)+'" aria-valuenow="'+Math.round(v)+'" aria-valuemin="0" aria-valuemax="100"><div style="height:100%;width:'+cl(v)+'%;background:'+col+'"></div></div></div>'}
+function statement(b,months=true){
+let i=total(b.inc),o=total(b.out);
+return '<h4>'+(s.year+b.age)+' · BÁO CÁO '+(b.months.length?'CẢ NĂM':'ĐANG PHÁT SINH')+'</h4><div class="grid"><div><small>Tổng thu</small><div class="money" style="font-size:19px">'+M(i)+'</div></div><div><small>Tổng chi</small><b style="font-size:19px">'+M(o)+'</b></div></div><p class="'+(i>=o?'pos':'neg')+'">Chênh lệch thu chi: <b>'+M(i-o)+'</b></p><h4>Thu nhập</h4>'+
+(Object.entries(b.inc).map(([k,v])=>'<div class="row month"><span>'+esc(k)+'</span><b>'+M(v)+'</b></div>').join('')||'<small>Chưa phát sinh.</small>')+'<h4>Chi phí và dòng tiền ra</h4>'+
+(Object.entries(b.out).map(([k,v])=>'<div class="row month"><span>'+esc(k)+'</span><b>'+M(v)+'</b></div>').join('')||'<small>Chưa phát sinh.</small>')+
+(months&&b.months.length?'<details style="margin-top:12px"><summary>Chi tiết 12 tháng</summary>'+b.months.map(x=>'<div class="month"><b>Tháng '+x.m+'</b><div class="row"><span>Thu '+M(x.inc)+'</span><span>Chi '+M(x.out)+'</span></div><small>'+esc(x.reason)+'</small></div>').join('')+'</details>':'')
+}
+function render(){
+actions=[];let h='<header><h1>Đời Tôi<span style="color:#b9e6bc">.</span></h1><small>Cuộc sống là những điều bình dị.</small>';
+if(!s){
+h+='</header><main><section><h3>🌱 Tạo cuộc đời mới</h3><small>34 tỉnh thành · '+Object.keys(db).length+' kịch bản · Ngân sách từng tháng</small>'+B('🎲 Ngẫu nhiên & chơi ngay',()=>create(random()),'primary')+B('Ngẫu nhiên thông tin',()=>cfg=random())+
+'<label for="nm">Họ tên</label><input id="nm" maxlength="60" value="'+esc(cfg.name)+'"><label for="sx">Giới tính</label><select id="sx">'+['Nam','Nữ'].map(x=>'<option '+(x===cfg.sex?'selected':'')+'>'+x+'</option>').join('')+'</select><label for="ct">Nơi sinh</label><select id="ct">'+cities.map(x=>'<option '+(x===cfg.city?'selected':'')+'>'+x+'</option>').join('')+'</select><label for="bg">Hoàn cảnh gia đình</label><select id="bg">'+backgrounds.map((x,i)=>'<option value="'+i+'" '+(i===cfg.bg?'selected':'')+'>'+x+'</option>').join('')+'</select>'+
+B('Bắt đầu cuộc đời',()=>{let sex=el.querySelector('#sx').value;create({sex,name:el.querySelector('#nm').value.trim()||names(sex),city:el.querySelector('#ct').value,bg:+el.querySelector('#bg').value})},'primary')+B('Nhập bản lưu',()=>{readSetup();panel=panel==='load'?'':'load'});
+if(panel==='load')h+='<textarea id="data" rows="3" aria-label="Mã lưu"></textarea>'+B('Khôi phục',load)+B('Mở tệp lưu JSON',openSave);
+el.innerHTML=h+'<p>'+esc(msg)+'</p></section></main>';return}
+let a=s.age,lock=!s.alive||s.pending.length>0||s.turns>=5,A=(t,fx='',p=null,fn,off=false)=>B(t,()=>action(t,fx,p,fn),'act',lock||a<6||off);
+let avatar=!s.alive?'🕊️':a<3?'👶':a<12?'🧒':a<18?'🧑':s.sex==='Nam'?(a<65?'👨':'👴'):(a<65?'👩':'👵');
+h+='<div class="row" style="margin-top:17px"><div class="avatar">'+avatar+'</div><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b style="font-size:17px">'+esc(s.name)+'</b><p><small>'+esc(s.city)+' · '+esc(s.sex)+'<br>'+esc(s.study?s.school:s.job>=0?jobs[s.job][0]:a<18?s.school:s.pension?'Nghỉ hưu':'Chưa có việc')+'</small></p></div><div style="text-align:center"><b style="font-size:35px">'+a+'</b><div><small>TUỔI</small></div></div></div></header><main><section><div class="row"><small>'+(a<18?'TIỀN TIÊU VẶT':s.married?'TIỀN MẶT GIA ĐÌNH':'TIỀN MẶT')+'</small><small>'+(s.year+a)+' · Thế hệ '+s.gen+'</small></div><div class="money">'+M(s.cash)+'</div><p><small>'+(a<18?backgrounds[s.bg]:'Nợ '+M(s.debt)+' · Tài sản ròng '+M(net()))+'</small></p><div class="grid">'+bar('❤️ Sức khỏe',s.h)+bar('😊 Hạnh phúc',s.v,'#d4a444')+bar('🧠 Trí tuệ',s.i,'#6395cc')+bar('✨ Ngoại hình',s.l,'#bd83b5')+'</div></section>';
+if(s.pending.length){let q=s.pending[0],e=db[q.id],p=get(q.pid);
+h+='<section class="event"><small>'+(a<6?'👪 QUYẾT ĐỊNH CỦA GIA ĐÌNH':'✦ SỰ KIỆN CUỘC ĐỜI')+' · '+s.pending.length+' đang chờ</small><h3 style="margin-top:9px">'+esc(e.title)+'</h3><p>'+esc(e.body.replaceAll('%p',p?.name||'người thân'))+'</p>'+e.opts.map((o,i)=>B(esc(o[0])+(ok(o[2],p)?'':' · Chưa đủ điều kiện'),()=>choose(i),'act',!ok(o[2],p))).join('')+'</section>'}
+if(msg)h+='<section role="status">'+esc(msg)+'</section>';
+h+='<nav aria-label="Điều hướng">'+['📖|Cuộc đời','🎓|Học & làm','👥|Quan hệ','💰|Tài chính','🏠|Tài sản','🧭|Hoạt động'].map((x,i)=>B('<span>'+x.split('|')[0]+'</span>'+x.split('|')[1],()=>tab=i,tab===i?'sel':'')).join('')+'</nav><section>';
+if(tab===0){
+h+='<h3>Nhật ký cuộc đời</h3><div class="log">';let last=-1;
+for(let l of s.logs.slice(0,220)){if(last!==l.age){last=l.age;h+='<div class="year">'+l.age+' TUỔI · '+(s.year+l.age)+'</div>'}h+='<div class="item">'+esc(l.t)+'</div>'}h+='</div>'
+}
+if(tab===1){
+h+='<h3>Học tập và sự nghiệp</h3><p>Trường: <b>'+esc(s.school)+'</b></p>';
+if(a>=6&&a<18)h+='<p>Lớp '+(a-5)+' · '+esc(s.track)+'</p>'+bar('Học lực',s.g)+A('Ôn tập và làm bài','g:6 i:3');
+if(a>=18){
+h+='<p>Học vấn: '+degrees[s.edu]+'</p><p>Ngành: '+esc(majors[s.major]||'Chưa chọn')+'</p>'+bar('Học lực',s.g);
+if(s.study)h+='<p>Đang học đến năm '+(s.year+s.study.end)+' · Học phí '+M(s.study.tuition)+'/năm</p>'+A('Ôn tập','g:7 k:3')+A('Làm thêm bán thời gian','studentwork');
+else{if(s.edu===0)h+=A('Ôn thi và thi lại tốt nghiệp','g:7',null,()=>push('m18'));if(s.edu<3)h+=A('Đăng ký đại học','',null,()=>push('uni'),s.edu<1||a>55)+A('Đăng ký học nghề','',null,()=>push('trade'),a>60);else if(s.edu<5)h+=A('Học tiếp '+degrees[s.edu+1],'study:'+(s.edu+1))}
+h+='<h4>CÔNG VIỆC HIỆN TẠI</h4>';
+if(s.job>=0){h+='<b>'+esc(jobs[s.job][0])+'</b><p>Lương thỏa thuận: '+M(s.salary)+'/tháng</p><small>Thâm niên '+s.exp.toFixed(1)+' năm'+(s.wait?' · Bắt đầu sau '+s.wait+' tháng':'')+'</small>'+A('Làm việc chăm chỉ','k:5 r:3 t:4')+A('Đề nghị xét tăng lương','review')+A('Nghỉ việc','quit');if(a>=60)h+=A('Nghỉ hưu','retire')}
+else h+='<p>'+(s.pension?'Lương hưu: '+M(s.pension)+'/tháng':'Chưa có việc làm')+'</p>';
+h+='<h4>CHỦ ĐỘNG ỨNG TUYỂN</h4><small>Đổi nghề chỉ khi bạn lựa chọn. Không tự động nhận việc khác.</small>';
+if(!s.study)jobs.forEach((j,i)=>{if(i!==s.job&&qualification(j))h+=A(j[0]+' · '+j[1]+'–'+j[2]+' triệu/tháng','apply:'+i)})
+}}
+if(tab===2){
+h+='<h3>Những người trong cuộc đời</h3>';
+let groups=[['Gia đình',s.people.filter(p=>['Cha','Mẹ','Ông','Bà','Em','Con'].includes(p.role))],['Tình cảm',partner()?[partner()]:[]],['Bạn bè',s.people.filter(p=>p.friend&&p.id!==s.partner)],['Bạn cùng lớp và đồng nghiệp',s.people.filter(p=>!p.friend&&(p.classid===s.classid&&p.role==='Bạn cùng lớp'||p.role==='Đồng nghiệp'&&p.company===s.company))]];
+for(let [title,arr] of groups){if(!arr.length)continue;h+='<h4>'+title+'</h4>';
+for(let p of arr.slice(0,18)){
+h+='<div class="item"><div class="row"><b>'+(p.alive?'👤':'🕊️')+' '+esc(p.name)+'</b><small>'+(p.alive?p.age+' tuổi':'Đã mất')+'</small></div><p><small>'+esc(p.role)+(p.id===s.partner?(s.married?' · Đã kết hôn':s.engaged?' · Đính hôn':' · Đang hẹn hò'):p.married?' · Đã kết hôn':'')+'</small></p>';
+if(p.alive){h+=bar('Gắn bó',p.bond);if(a>=6)h+=A('Dành thời gian cùng nhau','b:8 v:4',p);
+if(!p.friend&&['Bạn cùng lớp','Đồng nghiệp'].includes(p.role))h+=A('Kết bạn','friend b:8',p);
+if(a>=18&&!s.partner&&p.friend&&!p.married&&p.age>=18)h+=A('Bày tỏ tình cảm','love',p);
+if(p.id===s.partner){if(a>=21&&!s.married&&!s.engaged)h+=A('Cầu hôn','engage',p,null,p.bond<65);h+=A('Kết thúc mối quan hệ','split',p)}}h+='</div>'}}
+if(a>=18&&!s.partner)h+=A('Gặp gỡ người mới','',null,()=>push('l1'));
+if(s.married&&a<=55&&children().length<6)h+=A('Kế hoạch sinh con · dự phòng 10 triệu','kid',partner(),null,s.cash<10)
+}
+if(tab===3){
+h+='<h3>Ngân sách & dòng tiền</h3>';
+if(a<18)h+='<p>Gia đình chi trả các nhu cầu thiết yếu. Tiền dưới đây là tiền tiêu vặt riêng của bạn.</p>';
+else h+='<p><small>Giá cố định theo mặt bằng tham chiếu 2026. Không mô phỏng chính xác luật thuế và bảo hiểm.</small></p><div class="grid"><div><small>Tiền mặt</small><div class="money" style="font-size:19px">'+M(s.cash)+'</div></div><div><small>Dư nợ</small><b>'+M(s.debt)+'</b></div></div>'+A('Áp dụng ngân sách tiết kiệm','+save')+(s.debt?A('Trả nợ tối đa 50 triệu','repay'):'');
+if(s.history.length)h+=statement(s.history[panel==='old'&&s.history.length>1?1:0])+(s.history.length>1?B(panel==='old'?'Xem năm gần nhất':'Xem năm trước nữa',()=>panel=panel==='old'?'':'old'):'');
+h+=statement(s.book,false)
+}
+if(tab===4){
+h+='<h3>Tài sản và nhà ở</h3><div class="money">'+M(net())+'</div><small>Tài sản ròng</small>';
+if(a>=18){
+h+='<h4>NHÀ Ở</h4><p>Hiện tại: '+({family:'Ở cùng gia đình',dorm:'Ký túc xá',shared:'Ở ghép',rent:'Thuê nhà',cheap:'Thuê tiết kiệm',owned:'Nhà riêng'}[s.housing]||'Chưa chọn')+'</p>';
+for(let [k,t] of [['family','Ở cùng gia đình'],['shared','Thuê chung'],['rent','Thuê nhà riêng'],['cheap','Thuê nhà tiết kiệm']])h+=A(t,k,null,null,s.housing===k);
+for(let [nm,price] of [['Xe máy',25],['Ô tô',450],['Nhà',urban()?2500:1400]]){let x=s.assets.find(p=>p.name===nm);h+=x?A('Bán '+nm+' · '+M(x.value*.95),'',null,()=>{income('Bán tài sản',x.value*.95);s.assets=s.assets.filter(y=>y!==x);if(nm==='Nhà'&&s.housing==='owned')s.housing='rent'}):A('Mua '+nm+' · '+M(price),'',null,()=>{spend('Mua tài sản',price);s.assets.push({name:nm,value:price});if(nm==='Nhà')s.housing='owned'},s.cash<price)}
+if(s.assets.some(x=>x.name==='Nhà')&&s.housing!=='owned')h+=A('Chuyển về nhà riêng','',null,()=>s.housing='owned');
+h+='<h4>ĐẦU TƯ VÀ KINH DOANH</h4><p>Đầu tư '+M(s.invest)+' · Kinh doanh '+M(s.business)+'</p>'+A('Đầu tư 10 triệu','',null,()=>{spend('Đầu tư',10);s.invest+=10},s.cash<10);
+if(s.invest)h+=A('Rút vốn đầu tư','',null,()=>{income('Thu hồi vốn',s.invest);s.invest=0});
+h+=s.business?A('Mở rộng cửa hàng','grow',null,null,s.cash<20)+A('Đóng cửa hàng','sellbiz'):A('Mở cửa hàng · 50 triệu','startbiz',null,null,s.cash<50)
+}else h+='<p>Các hoạt động tài chính lớn mở khóa khi trưởng thành.</p>'}
+if(tab===5){
+h+='<h3>Đời sống cá nhân</h3><p><small>'+(a<6?'Gia đình và người chăm sóc quyết định thay bạn.':'Còn '+(5-s.turns)+'/5 hoạt động trong năm.')+'</small></p>';
+if(a>=6)h+=A('📚 Đọc sách','i:4')+A('🏃 Vận động','h:5 +fit')+A('🎮 Giải trí','v:7 t:-3')+A('😴 Nghỉ ngơi','h:4 t:-8 -late')+A('👪 Về thăm gia đình','f:8 v:5');
+if(a>=18)h+=A('Đi khám sức khỏe','cost:1.5 h:9',null,null,s.cash<1.5)+A('Du lịch ngắn ngày','cost:4 v:12 t:-8',null,null,s.cash<4)+A('Làm thêm một dự án nhỏ','m:2 k:3 t:4')+A('Học kỹ năng chuyên môn','cost:1 k:7',null,null,s.cash<1);
+h+='<h4>HỒ SƠ NHÂN VẬT</h4><div class="grid">'+Object.keys(labels).slice(4).map(k=>bar(labels[k],s[k],k==='t'?'#cc865b':'#52a67a')).join('')+'</div>'
+}
+h+='</section>';
+if(s.alive)h+=B(s.pending.length?'Xử lý sự kiện trước':'＋ Tăng tuổi',next,'primary',!!s.pending.length);
+else{h+='<section><h3>Tổng kết cuộc đời</h3><p>Tuổi thọ '+a+' · Di sản '+M(net())+'</p>'+children().map(p=>B('🌳 Tiếp tục với '+esc(p.name),()=>create({name:p.name,sex:p.sex,city:s.city,bg:1,year:s.year+a-p.age,gen:s.gen+1},p.age,Math.max(0,net())/children().length))).join('')+'</section>'}
+h+='<div class="row">'+B('💾 Lưu / Khôi phục',()=>panel=panel==='save'?'':'save','mini')+B('↻ Cuộc đời mới',()=>panel='reset','mini')+'</div>';
+if(panel==='save')h+='<section><h3>Bản lưu</h3><p>Sao chép toàn bộ mã lưu hoặc tải tệp JSON để giữ tiến trình.</p><textarea readonly rows="4" aria-label="Mã bản lưu">'+esc(JSON.stringify(s))+'</textarea>'+B('Tải tệp lưu JSON',exportSave)+'<textarea id="data" rows="3" placeholder="Dán bản lưu" aria-label="Nhập bản lưu"></textarea>'+B('Khôi phục',load)+B('Mở tệp lưu JSON',openSave)+'</section>';
+if(panel==='reset')h+='<section><p>Bỏ cuộc đời hiện tại?</p>'+B('Xác nhận',()=>{s=null;panel='';try{localStorage.removeItem(KEY)}catch{}})+B('Hủy',()=>panel='')+'</section>';
+el.innerHTML=h+'</main><footer>ĐỜI TÔI · '+Object.keys(db).length+' kịch bản · Việt Nam</footer>'
+}
+function readSetup(){if(s||!el.querySelector('#nm'))return;cfg={name:el.querySelector('#nm').value,sex:el.querySelector('#sx').value,city:el.querySelector('#ct').value,bg:+el.querySelector('#bg').value}}
+function save(){try{if(s)localStorage.setItem(KEY,JSON.stringify(s))}catch{msg='Trình duyệt không cho tự lưu. Hãy xuất tệp lưu để giữ tiến trình.'}}
+function validSave(x){
+return x&&x.version===6&&typeof x.name==='string'&&typeof x.city==='string'&&['Nam','Nữ'].includes(x.sex)&&Number.isInteger(x.age)&&x.age>=0&&x.age<=120&&Number.isInteger(x.bg)&&x.bg>=0&&x.bg<4&&Number.isInteger(x.job)&&x.job>=-1&&x.job<jobs.length&&Array.isArray(x.logs)&&x.logs.every(l=>l&&Number.isFinite(l.age)&&typeof l.t==='string')&&Array.isArray(x.people)&&x.people.every(p=>p&&typeof p.name==='string'&&typeof p.role==='string'&&Number.isFinite(p.id)&&Number.isFinite(p.age)&&Number.isFinite(p.bond))&&Array.isArray(x.pending)&&x.pending.every(p=>p&&db[p.id])&&Array.isArray(x.history)&&Array.isArray(x.assets)&&x.assets.every(a=>a&&typeof a.name==='string'&&Number.isFinite(a.value))&&x.book&&x.book.inc&&x.book.out&&Array.isArray(x.book.months)&&x.flags&&x.seen&&Object.keys(labels).every(k=>Number.isFinite(x[k]))&&['cash','debt','salary','pension','invest','business','exp','year','gen','edu','major','turns','uid'].every(k=>Number.isFinite(x[k]))&&x.edu>=0&&x.edu<=5&&x.major>=-1&&x.major<majors.length
+}
+function restore(t){try{let x=JSON.parse(t);if(!validSave(x))throw Error();s=x;tab=0;panel='';prunePending();msg='Đã khôi phục.';save();return true}catch{msg='Bản lưu không hợp lệ hoặc không tương thích.';return false}}
+function load(){let t=el.querySelector('#data')?.value||'';restore(t)}
+function exportSave(){if(!s)return;const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='doi-toi-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function openSave(){const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=async()=>{const f=input.files[0];if(!f)return;try{if(f.size>20000000)throw Error();restore(await f.text())}catch{msg='Không thể đọc tệp lưu.'}render()};input.click()}
+try{let x=JSON.parse(localStorage.getItem(KEY));if(validSave(x))s=x}catch{}
+el.addEventListener('click',e=>{let b=e.target.closest('[data-i]');if(!b||b.disabled)return;msg='';try{const fn=actions[+b.dataset.i];if(fn)fn();save();render()}catch(err){console.error(err);msg='Thao tác chưa hoàn thành.';render()}});
+render();
+})();
+</script>
+</body>
+</html>
